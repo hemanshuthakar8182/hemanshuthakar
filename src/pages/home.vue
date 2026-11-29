@@ -8,9 +8,9 @@ import Education from '../components/education.vue'
 import Certificates from '../components/certificates.vue'
 import Contact from '../components/contact.vue'
 import AllProjects from '../components/allProjects.vue'
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, inject } from 'vue'
 
-const showAllProjects = ref(false)
+const showAllProjects = inject('showAllProjects', ref(false))
 
 const handleViewAll = () => {
   showAllProjects.value = true

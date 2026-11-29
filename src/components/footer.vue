@@ -6,7 +6,7 @@
         <!-- Brand & Tagline -->
         <div class="footer-brand">
           <div class="brand-logo">
-            <img src="/logo.svg" alt="Hemanshu Thakar" class="footer-logo-img" />
+            <img src="/logo.svg?v=2" alt="Hemanshu Thakar" class="footer-logo-img" />
           </div>
           <p class="brand-tagline">
             Crafting scalable, modern web applications with a passion for clean code and great user experiences.
@@ -89,7 +89,15 @@
 </template>
 
 <script setup>
-const scrollTo = (id) => {
+import { ref, inject, nextTick } from 'vue'
+
+const showAllProjects = inject('showAllProjects', ref(false))
+
+const scrollTo = async (id) => {
+  if (showAllProjects.value) {
+    showAllProjects.value = false
+    await nextTick()
+  }
   const el = document.getElementById(id)
   if (el) {
     const offset = 100
@@ -196,7 +204,7 @@ const scrollTo = (id) => {
 }
 
 .footer-col ul li a:hover,
-.footer-col a:hover {
+.footer-col a:not(.hire-btn):hover {
   color: #fff;
   padding-left: 4px;
 }

@@ -5,12 +5,27 @@
         <span class="section-tag">Portfolio</span>
         <h2 class="section-title">All Projects.</h2>
       </div>
+
+      <!-- Technology Filter Pills -->
+      <div class="filter-bar">
+        <button
+          v-for="filter in filterOptions"
+          :key="filter.value"
+          class="filter-pill glass"
+          :class="{ active: activeFilter === filter.value }"
+          @click="activeFilter = filter.value"
+        >
+          {{ filter.label }}
+          <span class="filter-count">{{ getCount(filter.value) }}</span>
+        </button>
+      </div>
       
       <div class="projects-flex">
         <ProjectCard 
-          v-for="project in projects" 
+          v-for="(project, index) in filteredProjects" 
           :key="project.id" 
           :project="project" 
+          :displayIndex="index + 1"
         />
       </div>
 
@@ -25,11 +40,41 @@
 </template>
 
 <script setup>
-import { onMounted } from 'vue'
+import { ref, computed, watch, nextTick, onMounted } from 'vue'
 import ProjectCard from '../components/projectCard.vue'
 import { projects } from '../data/projects.js'
 
 defineEmits(['close'])
+
+const activeFilter = ref('All')
+
+const filterOptions = [
+  { label: 'All', value: 'All' },
+  { label: 'React JS', value: 'React JS' },
+  { label: 'Angular', value: 'Angular' },
+  { label: 'ASP.NET', value: 'ASP.NET' },
+  { label: 'PHP', value: 'PHP' },
+  { label: 'JavaScript', value: 'JavaScript' },
+]
+
+const matchesFilter = (project, filter) => {
+  if (filter === 'All') return true
+  if (filter === 'JavaScript') {
+    return project.tags.some(t => t === 'JavaScript' || t === 'JS')
+  }
+  return project.tags.some(t => t.toLowerCase().includes(filter.toLowerCase()))
+}
+
+const getCount = (filter) => projects.filter(p => matchesFilter(p, filter)).length
+
+const filteredProjects = computed(() =>
+  projects.filter(p => matchesFilter(p, activeFilter.value))
+)
+
+watch(activeFilter, async () => {
+  await nextTick()
+  document.querySelectorAll('.projects-page .reveal').forEach(el => el.classList.add('visible'))
+})
 
 onMounted(() => {
   window.scrollTo(0, 0); // scroll to top when visiting all projects
@@ -55,6 +100,48 @@ onMounted(() => {
 }
 
 .text-center { text-align: center; }
+
+.filter-bar {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 42px;
+}
+
+.filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 50px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.filter-pill:not(.active):hover {
+  color: var(--text-primary);
+  border-color: var(--border-accent);
+  transform: translateY(-2px);
+}
+
+.filter-pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  box-shadow: 0 8px 20px var(--accent-glow);
+}
+
+.filter-count {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 50px;
+  background: rgba(255, 255, 255, 0.1);
+}
 
 .projects-flex {
   display: flex;

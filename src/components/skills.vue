@@ -42,7 +42,6 @@ const getIcon = (category) => {
   return icons[category] || 'fas fa-star'
 }
 
-// Function to map string skills to their respective original SVGs
 const getSkillIcon = (skillName) => {
   const iconMap = {
     'React JS': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg',
@@ -54,22 +53,23 @@ const getSkillIcon = (skillName) => {
     'HTML': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg',
     'CSS': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/css3/css3-original.svg',
     
-    'Node JS': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg',
-    'Express JS': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/express/express-original.svg',
     'PHP': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/php/php-original.svg',
-    '.NET Web API': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/csharp/csharp-original.svg',
+    '.NET Web API': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/dotnetcore/dotnetcore-original.svg',
     '.NET MVC': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/dot-net/dot-net-original.svg',
+    'ASP.NET': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/csharp/csharp-original.svg',
     
-    'Mongo DB': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mongodb/mongodb-original.svg',
     'Microsoft SQL Server': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/microsoftsqlserver/microsoftsqlserver-original.svg',
     'MySQL': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original.svg',
+    'Mongo DB': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mongodb/mongodb-original.svg',
     
     'Git': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/git/git-original.svg',
     'Postman': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postman/postman-original.svg',
     'Visual Studio': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/visualstudio/visualstudio-original.svg',
+    'VS Code': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vscode/vscode-original.svg',
     
+    'C#': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/csharp/csharp-original.svg',
     'C': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/c/c-original.svg',
-    'Java': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/java/java-original.svg'
+    'Java': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/java/java-original.svg',
   }
   return iconMap[skillName] || ''
 }
@@ -149,6 +149,11 @@ const needsInversion = (skill) => {
   filter: invert(1) brightness(2); /* Ensures black logos become brilliant white on dark bg */
 }
 
+.skill-badge:hover {
+  transform: translateY(-3px) !important;
+  box-shadow: 0 8px 18px var(--accent-glow) !important;
+}
+
 .skill-badge:hover .skill-icon {
   transform: scale(1.15); /* Slight pop effect for the icon on hover */
 }
@@ -156,6 +161,13 @@ const needsInversion = (skill) => {
 @media (max-width: 480px) {
   .skills-grid {
     grid-template-columns: 1fr;
+  }
+  .skill-category {
+    padding: 24px 20px;
+  }
+  .skill-badge {
+    padding: 8px 14px;
+    font-size: 13.5px;
   }
 }
 </style>

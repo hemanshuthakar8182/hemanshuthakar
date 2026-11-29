@@ -23,11 +23,17 @@
             <p class="edu-location">
               <i class="fas fa-map-marker-alt"></i> {{ edu.location }}
             </p>
+
+            <div v-if="edu.highlights && edu.highlights.length" class="edu-highlights">
+              <span v-for="item in edu.highlights" :key="item" class="highlight-chip">
+                {{ item }}
+              </span>
+            </div>
           </div>
           
           <div class="edu-footer">
             <div class="edu-score-badge">
-              <span class="score-label">Achievement</span>
+              <span class="score-label">Academic Score</span>
               <span class="score-value">{{ edu.score }}</span>
             </div>
           </div>
@@ -52,6 +58,8 @@ import { educationData } from '../data/projects.js'
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   gap: 30px;
+  max-width: 780px;
+  margin: 0 auto;
 }
 
 .edu-card {
@@ -146,6 +154,23 @@ import { educationData } from '../data/projects.js'
   width: 16px;
   margin-top: 4px;
   flex-shrink: 0;
+}
+
+.edu-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.highlight-chip {
+  padding: 6px 14px;
+  border-radius: 50px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: rgba(59, 130, 246, 0.06);
+  border: 1px solid rgba(59, 130, 246, 0.16);
 }
 
 .edu-footer {

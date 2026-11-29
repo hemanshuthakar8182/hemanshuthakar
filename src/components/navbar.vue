@@ -2,7 +2,7 @@
   <nav class="navbar glass" :class="{ 'scrolled': isScrolled, 'menu-open': isMobileMenuOpen }">
     <div class="logo">
       <a href="/" class="logo-link" @click.prevent="handleNavClick({ id: 'home' }, $event)">
-        <img src="/logo.svg" alt="Hemanshu Thakar" class="logo-img" />
+        <img src="/logo.svg?v=2" alt="Hemanshu Thakar" class="logo-img" />
       </a>
     </div>
     
@@ -22,12 +22,32 @@
     </div>
 
     <div class="nav-cta">
+      <button
+        type="button"
+        class="theme-toggle glass"
+        @click="toggleTheme"
+        :title="isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode'"
+        :aria-label="isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode'"
+      >
+        <i :class="isLight ? 'fas fa-moon' : 'fas fa-sun'"></i>
+      </button>
       <a href="#" class="btn btn-primary nav-btn" @click.prevent="handleNavClick({ id: 'contact' }, $event)">Start Project</a>
     </div>
 
     <!-- Mobile Menu Toggle -->
-    <div class="mobile-toggle" @click="toggleMobileMenu">
-      <i :class="isMobileMenuOpen ? 'fas fa-times' : 'fas fa-bars'"></i>
+    <div class="mobile-controls">
+      <button
+        type="button"
+        class="theme-toggle glass mobile-theme-btn"
+        @click="toggleTheme"
+        :title="isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode'"
+        :aria-label="isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode'"
+      >
+        <i :class="isLight ? 'fas fa-moon' : 'fas fa-sun'"></i>
+      </button>
+      <div class="mobile-toggle" @click="toggleMobileMenu">
+        <i :class="isMobileMenuOpen ? 'fas fa-times' : 'fas fa-bars'"></i>
+      </div>
     </div>
 
     <!-- Mobile Menu Backdrop -->
@@ -57,15 +77,24 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, computed, nextTick, watch } from 'vue'
+import { ref, onMounted, onUnmounted, computed, nextTick, watch, inject } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 const route = useRoute()
 const router = useRouter()
+const showAllProjects = inject('showAllProjects', ref(false))
 const isScrolled = ref(false)
 const activeSection = ref('home')
 const navLinkRefs = ref({})
 const isMobileMenuOpen = ref(false)
+const isLight = ref((localStorage.getItem('portfolio-theme') || 'dark') === 'light')
+
+const toggleTheme = () => {
+  isLight.value = !isLight.value
+  const theme = isLight.value ? 'light' : 'dark'
+  document.documentElement.setAttribute('data-theme', theme)
+  localStorage.setItem('portfolio-theme', theme)
+}
 
 const toggleMobileMenu = () => {
   isMobileMenuOpen.value = !isMobileMenuOpen.value
@@ -86,7 +115,11 @@ const setNavLinkRef = (el, id) => {
   if (el) navLinkRefs.value[id] = el
 }
 
-const scrollToSection = (id) => {
+const scrollToSection = async (id) => {
+  if (showAllProjects.value) {
+    showAllProjects.value = false
+    await nextTick()
+  }
   const el = document.getElementById(id)
   if (el) {
     const offset = 100
@@ -228,8 +261,8 @@ onUnmounted(() => {
 }
 
 .logo-img {
-  width: 46px;
-  height: 46px;
+  width: 40px;
+  height: 40px;
   border-radius: 10px;
   flex-shrink: 0;
   transition: transform 0.3s ease;
@@ -283,6 +316,36 @@ onUnmounted(() => {
 
 .nav-cta {
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.theme-toggle {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--text-primary);
+  font-size: 14px;
+  border: 1px solid var(--border-white);
+  background: var(--bg-glass);
+  transition: var(--transition);
+}
+
+.theme-toggle:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: rotate(15deg) scale(1.05);
+}
+
+.mobile-controls {
+  display: none;
+  align-items: center;
+  gap: 12px;
 }
 
 .nav-btn {
@@ -368,9 +431,12 @@ onUnmounted(() => {
   transform: translateY(-10px) scale(0.98);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1040px) {
   .nav-links-wrapper, .nav-cta {
     display: none;
+  }
+  .mobile-controls {
+    display: flex;
   }
   .mobile-toggle {
     display: block;

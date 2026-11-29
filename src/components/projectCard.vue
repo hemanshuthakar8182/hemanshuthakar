@@ -27,6 +27,15 @@
           </div>
           
           <div class="project-links">
+            <button
+              v-if="project.caseStudy"
+              type="button"
+              class="link-circle case-study-btn"
+              @click="openCaseStudy"
+              title="Architecture & Case Study"
+            >
+              <i class="fas fa-sitemap"></i> <span class="demo-text">Case Study</span>
+            </button>
             <a v-if="project.github !== '#'" :href="project.github" target="_blank" class="link-circle" title="View Source">
               <i class="fab fa-github"></i>
             </a>
@@ -34,6 +43,23 @@
               <i class="fas fa-external-link-alt"></i> <span class="demo-text">View Live</span>
             </a>
           </div>
+        </div>
+
+        <!-- Optional Screenshot Preview Frame -->
+        <div v-if="project.image && !imageFailed" class="preview-frame">
+          <div class="preview-bar">
+            <div class="preview-dots">
+              <span></span><span></span><span></span>
+            </div>
+            <span class="preview-url">{{ project.demo !== '#' ? project.demo : project.title }}</span>
+          </div>
+          <img
+            :src="project.image"
+            :alt="project.title + ' preview'"
+            class="preview-img"
+            loading="lazy"
+            @error="imageFailed = true"
+          />
         </div>
 
         <!-- Project Main Body -->
@@ -61,11 +87,60 @@
       <!-- Footer Action Hint -->
       <div class="card-footer-bar"></div>
     </div>
+
+    <!-- Case Study Modal -->
+    <Teleport to="body">
+      <transition name="cs-fade">
+        <div v-if="showCaseStudy && project.caseStudy" class="cs-backdrop" @click.self="closeCaseStudy">
+          <div class="cs-modal glass" role="dialog" aria-modal="true" :aria-label="project.title + ' Case Study'">
+            <div class="cs-header">
+              <div>
+                <div class="cs-meta-row">
+                  <span class="cs-company"><i class="fas fa-building"></i> {{ project.company }}</span>
+                  <span class="cs-type-badge">{{ project.type }}</span>
+                </div>
+                <h3 class="cs-title">{{ project.title }}</h3>
+              </div>
+              <button type="button" class="cs-close glass" @click="closeCaseStudy" aria-label="Close Case Study">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+
+            <div class="cs-body">
+              <div class="cs-section">
+                <h4><i class="fas fa-bullseye"></i> Challenge &amp; Objective</h4>
+                <p>{{ project.caseStudy.challenge }}</p>
+              </div>
+              <div class="cs-section">
+                <h4><i class="fas fa-layer-group"></i> Architecture &amp; Ownership</h4>
+                <p>{{ project.caseStudy.architecture }}</p>
+              </div>
+              <div class="cs-section">
+                <h4><i class="fas fa-chart-line"></i> Outcome &amp; Impact</h4>
+                <p>{{ project.caseStudy.outcome }}</p>
+              </div>
+              <div class="cs-tags-wrap">
+                <span v-for="tag in project.tags" :key="tag" class="tech-pill">
+                  <img v-if="getTechIcon(tag)" :src="getTechIcon(tag)" :alt="tag" class="tech-icon" :class="{'invert-icon': needsInversion(tag)}" />
+                  {{ tag }}
+                </span>
+              </div>
+            </div>
+
+            <div class="cs-footer" v-if="project.demo !== '#'">
+              <a :href="project.demo" target="_blank" class="btn btn-primary btn-sm">
+                <i class="fas fa-external-link-alt"></i> Visit Live Application
+              </a>
+            </div>
+          </div>
+        </div>
+      </transition>
+    </Teleport>
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 
 const props = defineProps({
   project: Object,
@@ -74,6 +149,18 @@ const props = defineProps({
     default: null
   }
 })
+
+const showCaseStudy = ref(false)
+const imageFailed = ref(false)
+const openCaseStudy = () => { showCaseStudy.value = true }
+const closeCaseStudy = () => { showCaseStudy.value = false }
+
+const onKeyDown = (e) => {
+  if (e.key === 'Escape' && showCaseStudy.value) closeCaseStudy()
+}
+
+onMounted(() => window.addEventListener('keydown', onKeyDown))
+onUnmounted(() => window.removeEventListener('keydown', onKeyDown))
 
 const displayNumber = computed(() => {
   const num = props.displayIndex !== null ? props.displayIndex : (props.project.id || 1)
@@ -92,6 +179,8 @@ const getTechIcon = (tagName) => {
     'PHP (REST API)': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/php/php-original.svg',
     'MySQL': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original.svg',
     'ASP.NET C# API': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/csharp/csharp-original.svg',
+    'ASP.NET': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/dotnetcore/dotnetcore-original.svg',
+    'SQL Server': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/microsoftsqlserver/microsoftsqlserver-original.svg',
   }
   return iconMap[tagName] || ''
 }
@@ -118,11 +207,11 @@ const needsInversion = (tag) => {
 }
 
 .project-card-inner:hover {
-  transform: translateY(-10px) scale(1.01);
+  transform: translateY(-8px) scale(1.008);
   border-color: rgba(var(--accent-rgb), 0.4);
-  background: rgba(13, 22, 34, 0.6);
-  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5), 
-              0 0 20px rgba(var(--accent-rgb), 0.1);
+  background: rgba(13, 22, 34, 0.65);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45),
+              0 0 20px rgba(var(--accent-rgb), 0.12);
 }
 
 .card-glow {
@@ -257,10 +346,11 @@ const needsInversion = (tag) => {
 }
 
 .link-circle:hover {
-  background: #fff;
-  color: #000;
-  transform: translateY(-5px);
-  box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+  transform: translateY(-4px);
+  box-shadow: 0 10px 20px var(--accent-glow);
 }
 
 .demo-link {
@@ -271,6 +361,24 @@ const needsInversion = (tag) => {
   color: #fff;
   border: 1px solid var(--accent);
   border-radius: 50px;
+}
+
+.case-study-btn {
+  width: auto;
+  padding: 0 22px;
+  gap: 8px;
+  border-radius: 50px;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--text-primary);
+  background: rgba(59, 130, 246, 0.08);
+  border-color: rgba(59, 130, 246, 0.25);
+}
+
+.case-study-btn:hover {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
 }
 
 .demo-link:hover {
@@ -285,6 +393,56 @@ const needsInversion = (tag) => {
   font-size: 14.5px;
   font-weight: 600;
   white-space: nowrap;
+}
+
+.preview-frame {
+  margin-bottom: 34px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border-white);
+  background: rgba(8, 15, 24, 0.7);
+}
+
+.preview-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid var(--border-white);
+}
+
+.preview-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.preview-dots span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.preview-url {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-family: 'Courier New', monospace;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.preview-img {
+  width: 100%;
+  max-height: 360px;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.5s ease;
+}
+
+.project-card-inner:hover .preview-img {
+  transform: scale(1.02);
 }
 
 .project-body {
@@ -447,5 +605,149 @@ const needsInversion = (tag) => {
   .project-body { gap: 24px; }
   .project-points li { font-size: 15px; padding-left: 22px; }
   .project-points li::before { font-size: 16px; }
+}
+
+/* Case Study Modal */
+.cs-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(5, 10, 18, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.cs-modal {
+  width: 100%;
+  max-width: 720px;
+  max-height: 88vh;
+  overflow-y: auto;
+  border-radius: 24px;
+  background: var(--bg-start);
+  border: 1px solid var(--border-white);
+  padding: 34px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65);
+}
+
+.cs-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border-white);
+  margin-bottom: 24px;
+}
+
+.cs-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.cs-company {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.cs-type-badge {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 50px;
+  background: rgba(59, 130, 246, 0.1);
+  border: 1px solid var(--border-accent);
+  color: var(--text-secondary);
+}
+
+.cs-title {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.cs-close {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.cs-close:hover {
+  color: var(--text-primary);
+  border-color: var(--accent);
+}
+
+.cs-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.cs-section {
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--border-white);
+}
+
+.cs-section h4 {
+  font-size: 13.5px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--accent);
+  margin: 0 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cs-section p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.cs-tags-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 6px;
+}
+
+.cs-footer {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-white);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.cs-fade-enter-active,
+.cs-fade-leave-active {
+  transition: opacity 0.25s ease;
+}
+.cs-fade-enter-from,
+.cs-fade-leave-to {
+  opacity: 0;
+}
+
+@media (max-width: 600px) {
+  .cs-modal { padding: 22px; }
+  .cs-title { font-size: 21px; }
 }
 </style>

@@ -11,32 +11,17 @@
           Passionate About <span class="gradient-text">Building</span> Great Software.
         </h2>
         <p class="section-sub">
-          Full-Stack Developer with 1+ year of hands-on experience in React, Angular, PHP, and ASP.NET
-          Web APIs — specializing in scalable web apps with clean architecture and great user experience.
+          Full-Stack Developer with 2+ years of hands-on experience in React, Angular, ASP.NET Web APIs, and PHP
+          — specializing in scalable web apps with clean architecture and great user experience.
         </p>
       </div>
 
       <!-- Stats Cards -->
-      <div class="stats-grid reveal">
-        <div class="stat-card glass">
-          <div class="stat-icon"><i class="fas fa-briefcase"></i></div>
-          <div class="stat-value">1+</div>
-          <div class="stat-label">Years of Experience</div>
-        </div>
-        <div class="stat-card glass">
-          <div class="stat-icon"><i class="fas fa-layer-group"></i></div>
-          <div class="stat-value">7+</div>
-          <div class="stat-label">Projects Completed</div>
-        </div>
-        <div class="stat-card glass">
-          <div class="stat-icon"><i class="fas fa-building"></i></div>
-          <div class="stat-value">2</div>
-          <div class="stat-label">Companies Worked</div>
-        </div>
-        <div class="stat-card glass">
-          <div class="stat-icon"><i class="fas fa-code"></i></div>
-          <div class="stat-value">10+</div>
-          <div class="stat-label">Technologies Used</div>
+      <div ref="statsGridRef" class="stats-grid reveal">
+        <div v-for="stat in animatedStats" :key="stat.label" class="stat-card glass">
+          <div class="stat-icon"><i :class="stat.icon"></i></div>
+          <div class="stat-value">{{ stat.current }}{{ stat.suffix }}</div>
+          <div class="stat-label">{{ stat.label }}</div>
         </div>
       </div>
 
@@ -66,16 +51,29 @@
         <div class="profile-panel">
           <div class="profile-card glass">
             <div class="profile-row">
-              <i class="fas fa-user-circle profile-ico"></i>
+              <div class="avatar-ring">
+                <img
+                  v-if="!avatarFailed"
+                  :src="profileData.avatar"
+                  alt="Hemanshu Thakar"
+                  class="profile-avatar"
+                  @error="avatarFailed = true"
+                />
+                <span v-else class="avatar-fallback">HT</span>
+              </div>
               <div>
                 <div class="profile-name">Hemanshu Thakar</div>
-                <div class="profile-role">Full-Stack Developer</div>
+                <div class="profile-role">Full-Stack Developer · Future Stack Solution</div>
               </div>
             </div>
             <div class="profile-details">
-              <div class="detail-row">
+              <div class="detail-row detail-email-row">
                 <i class="fas fa-envelope"></i>
-                <span>Himanshuthakar8181@gmail.com</span>
+                <span class="email-text">{{ profileData.email }}</span>
+                <button type="button" class="copy-email-btn" @click="copyEmail" :title="emailCopied ? 'Copied!' : 'Copy email'">
+                  <i :class="emailCopied ? 'fas fa-check' : 'far fa-copy'"></i>
+                  <span>{{ emailCopied ? 'Copied!' : 'Copy' }}</span>
+                </button>
               </div>
               <div class="detail-row">
                 <i class="fas fa-phone"></i>
@@ -132,11 +130,194 @@
         </div>
 
       </div>
+
+      <!-- GitHub Activity & Stats Widget -->
+      <div class="github-widget glass reveal">
+        <div class="github-header">
+          <div class="github-title-wrap">
+            <div class="github-icon">
+              <i class="fab fa-github"></i>
+            </div>
+            <div>
+              <h3 class="github-title">GitHub Overview</h3>
+              <p class="github-sub">@hemanshuthakar8182 · Open Source &amp; Code Activity</p>
+            </div>
+          </div>
+          <a href="https://github.com/hemanshuthakar8182" target="_blank" class="btn btn-outline btn-sm">
+            <i class="fab fa-github"></i> Follow on GitHub
+          </a>
+        </div>
+
+        <div class="github-metrics">
+          <div class="gh-metric">
+            <span class="gh-val">{{ githubStats.repos }}</span>
+            <span class="gh-lbl">Public Repos</span>
+          </div>
+          <div class="gh-metric">
+            <span class="gh-val">{{ githubStats.stars }}</span>
+            <span class="gh-lbl">Total Stars</span>
+          </div>
+          <div class="gh-metric">
+            <span class="gh-val">{{ githubStats.followers }}</span>
+            <span class="gh-lbl">Followers</span>
+          </div>
+          <div class="gh-metric gh-langs">
+            <span class="gh-lbl" style="margin-bottom: 8px; display: block;">Top Languages</span>
+            <div class="lang-bar">
+              <span
+                v-for="lang in githubStats.languages"
+                :key="lang.name"
+                class="lang-segment"
+                :style="{ width: lang.percent + '%', background: lang.color }"
+                :title="`${lang.name}: ${lang.percent}%`"
+              ></span>
+            </div>
+            <div class="lang-legend">
+              <span v-for="lang in githubStats.languages" :key="lang.name" class="lang-item">
+                <span class="lang-dot" :style="{ background: lang.color }"></span>
+                {{ lang.name }} ({{ lang.percent }}%)
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 </template>
 
 <script setup>
+import { ref, reactive, onMounted, onUnmounted } from 'vue'
+import { profileData } from '../data/projects.js'
+
+const avatarFailed = ref(false)
+const emailCopied = ref(false)
+let copyTimer = null
+
+const copyEmail = async () => {
+  try {
+    await navigator.clipboard.writeText(profileData.email)
+    emailCopied.value = true
+    if (copyTimer) clearTimeout(copyTimer)
+    copyTimer = setTimeout(() => { emailCopied.value = false }, 2200)
+  } catch {
+    window.location.href = `mailto:${profileData.email}`
+  }
+}
+
+const statsGridRef = ref(null)
+const hasAnimatedStats = ref(false)
+let statsObserver = null
+
+const animatedStats = reactive([
+  { icon: 'fas fa-briefcase', target: 2, current: 0, suffix: '+', label: 'Years of Experience' },
+  { icon: 'fas fa-layer-group', target: 8, current: 0, suffix: '+', label: 'Projects Completed' },
+  { icon: 'fas fa-building', target: 3, current: 0, suffix: '', label: 'Companies Worked' },
+  { icon: 'fas fa-code', target: 10, current: 0, suffix: '+', label: 'Technologies Used' },
+])
+
+const runCountAnimation = () => {
+  if (hasAnimatedStats.value) return
+  hasAnimatedStats.value = true
+  const duration = 1200
+  const startTime = performance.now()
+
+  const step = (now) => {
+    const elapsed = now - startTime
+    const progress = Math.min(elapsed / duration, 1)
+    const eased = 1 - Math.pow(1 - progress, 3)
+
+    animatedStats.forEach(stat => {
+      stat.current = Math.round(stat.target * eased)
+    })
+
+    if (progress < 1) {
+      requestAnimationFrame(step)
+    } else {
+      animatedStats.forEach(stat => { stat.current = stat.target })
+    }
+  }
+  requestAnimationFrame(step)
+}
+
+const githubStats = reactive({
+  repos: '15+',
+  stars: '10+',
+  followers: '5+',
+  languages: [
+    { name: 'JavaScript', percent: 45, color: '#f7df1e' },
+    { name: 'Vue / React', percent: 25, color: '#3b82f6' },
+    { name: 'C# / .NET', percent: 18, color: '#8b5cf6' },
+    { name: 'PHP / HTML', percent: 12, color: '#22c55e' },
+  ]
+})
+
+const langColorMap = {
+  JavaScript: '#f7df1e',
+  Vue: '#41b883',
+  TypeScript: '#3178c6',
+  'C#': '#8b5cf6',
+  PHP: '#777bb4',
+  HTML: '#e34c26',
+  CSS: '#264de4',
+  Java: '#b07219',
+}
+
+const fetchGithubStats = async () => {
+  try {
+    const [userRes, reposRes] = await Promise.all([
+      fetch('https://api.github.com/users/hemanshuthakar8182'),
+      fetch('https://api.github.com/users/hemanshuthakar8182/repos?per_page=100')
+    ])
+
+    if (userRes.ok) {
+      const user = await userRes.json()
+      if (typeof user.public_repos === 'number') githubStats.repos = user.public_repos
+      if (typeof user.followers === 'number') githubStats.followers = user.followers
+    }
+
+    if (reposRes.ok) {
+      const repos = await reposRes.json()
+      if (Array.isArray(repos) && repos.length > 0) {
+        const totalStars = repos.reduce((sum, r) => sum + (r.stargazers_count || 0), 0)
+        githubStats.stars = totalStars
+
+        const counts = {}
+        repos.forEach(r => {
+          if (r.language) counts[r.language] = (counts[r.language] || 0) + 1
+        })
+        const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 4)
+        const total = entries.reduce((sum, [, count]) => sum + count, 0)
+        if (total > 0) {
+          githubStats.languages = entries.map(([name, count]) => ({
+            name,
+            percent: Math.max(Math.round((count / total) * 100), 5),
+            color: langColorMap[name] || '#60a5fa'
+          }))
+        }
+      }
+    }
+  } catch {
+    // Keep clean fallback values when offline or rate-limited
+  }
+}
+
+onMounted(() => {
+  if (statsGridRef.value) {
+    statsObserver = new IntersectionObserver((entries) => {
+      if (entries.some(e => e.isIntersecting)) {
+        runCountAnimation()
+        statsObserver?.disconnect()
+      }
+    }, { threshold: 0.2 })
+    statsObserver.observe(statsGridRef.value)
+  }
+  fetchGithubStats()
+})
+
+onUnmounted(() => {
+  statsObserver?.disconnect()
+})
+
 const strengths = [
   { icon: 'fas fa-cubes',         label: 'Full-Stack Development', desc: 'End-to-end from API design to pixel-perfect UI' },
   { icon: 'fas fa-bolt',          label: 'Fast Delivery',           desc: 'Agile workflow with quality-first mindset' },
@@ -350,10 +531,74 @@ const scrollTo = (id) => {
   padding-bottom: 24px;
   border-bottom: 1px solid rgba(255,255,255,0.05);
 }
-.profile-ico {
-  font-size: 48px;
+.avatar-ring {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  padding: 2px;
+  background: linear-gradient(135deg, var(--accent), #8b5cf6);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 18px var(--accent-glow);
+}
+
+.profile-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--bg-start);
+}
+
+.avatar-fallback {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--bg-start);
+  color: #fff;
+  font-weight: 800;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.detail-email-row {
+  flex-wrap: wrap;
+}
+
+.email-text {
+  word-break: break-all;
+}
+
+.copy-email-btn {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 50px;
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  background: rgba(59, 130, 246, 0.08);
   color: var(--accent);
-  opacity: 0.85;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.copy-email-btn:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+.copy-email-btn i {
+  width: auto !important;
+  color: inherit !important;
+  font-size: 11px !important;
 }
 .profile-name {
   font-size: 18px;
@@ -451,10 +696,130 @@ const scrollTo = (id) => {
 }
 
 
+/* --- GitHub Widget --- */
+.github-widget {
+  margin-top: 32px;
+  padding: 32px 36px;
+  border-radius: 22px;
+  border: 1px solid rgba(255,255,255,0.06);
+  background: rgba(255,255,255,0.02);
+}
+
+.github-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+
+.github-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.github-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: rgba(59,130,246,0.12);
+  border: 1px solid rgba(59,130,246,0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  color: var(--accent);
+}
+
+.github-title {
+  font-size: 19px;
+  font-weight: 800;
+  color: #fff;
+  margin: 0 0 2px;
+}
+
+.github-sub {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.github-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(100px, 0.7fr)) 1.8fr;
+  gap: 20px;
+  align-items: center;
+}
+
+.gh-metric {
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.018);
+  border: 1px solid rgba(255,255,255,0.04);
+}
+
+.gh-val {
+  display: block;
+  font-size: 26px;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.1;
+  margin-bottom: 4px;
+}
+
+.gh-lbl {
+  font-size: 12px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  font-weight: 600;
+}
+
+.lang-bar {
+  display: flex;
+  height: 8px;
+  border-radius: 50px;
+  overflow: hidden;
+  background: rgba(255,255,255,0.06);
+  margin-bottom: 10px;
+  gap: 2px;
+}
+
+.lang-segment {
+  height: 100%;
+  transition: width 0.5s ease;
+}
+
+.lang-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.lang-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.lang-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+
 /* ===== RESPONSIVE ===== */
 @media (max-width: 1100px) {
   .stats-grid { grid-template-columns: repeat(2, 1fr); }
   .about-body { grid-template-columns: 1fr; }
+  .github-metrics { grid-template-columns: repeat(3, 1fr); }
+  .gh-langs { grid-column: 1 / -1; }
 }
 @media (max-width: 640px) {
   .about-section { padding: 80px 6%; }
@@ -462,6 +827,10 @@ const scrollTo = (id) => {
   .stat-card { padding: 20px 14px; }
   .stat-value { font-size: 32px; }
   .strengths-panel { padding: 24px; }
+  .github-widget { padding: 24px; }
+  .github-metrics { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .gh-metric { padding: 12px; }
+  .gh-val { font-size: 20px; }
 }
 @media (max-width: 480px) {
   .about-section { padding: 60px 5%; }
@@ -476,5 +845,11 @@ const scrollTo = (id) => {
   .strength-item { flex-direction: column; text-align: center; align-items: center; }
   .social-row { justify-content: center; }
   .social-label { text-align: center; }
+  .github-widget { padding: 20px; }
+  .github-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .gh-metric { padding: 10px 8px; text-align: center; }
+  .gh-langs { text-align: left; }
+  .gh-val { font-size: 18px; }
+  .gh-lbl { font-size: 10px; letter-spacing: 0.4px; }
 }
 </style>

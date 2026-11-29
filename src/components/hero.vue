@@ -10,7 +10,7 @@
       <div class="hero-content">
         <div class="badge">
           <span class="badge-dot"></span>
-          Available for opportunities
+          Open to new opportunities
         </div>
 
         <h1 class="hero-title">
@@ -20,7 +20,7 @@
         <div class="role-row">
           <span class="role-chip">
             <i class="fas fa-code"></i>
-            {{ profileData.role }}
+            <span class="role-text">{{ displayedRole }}</span><span class="role-cursor"></span>
           </span>
         </div>
 
@@ -33,26 +33,47 @@
           <a href="#projects" class="btn btn-primary" @click.prevent="scrollTo('projects')">
             <i class="fas fa-rocket"></i> View Projects
           </a>
-          <a :href="resumeUrl" target="_blank" download="Hemanshu_Thakar_Resume.pdf" class="btn btn-outline">
-            <i class="fas fa-download"></i> Download CV
+          <button type="button" class="btn btn-outline" @click="openResumeModal">
+            <i class="fas fa-file-alt"></i> Preview CV
+          </button>
+          <a :href="resumeUrl" target="_blank" download="Hemanshu_Thakar_Resume.pdf" class="btn btn-outline btn-icon-only" title="Download CV PDF">
+            <i class="fas fa-download"></i><span class="download-mobile-label"> Download CV</span>
           </a>
         </div>
 
+        <!-- Social Icons Row -->
+        <div class="hero-social">
+          <a href="https://www.linkedin.com/in/hemanshu-thakar" target="_blank" class="hero-social-icon" title="LinkedIn">
+            <i class="fab fa-linkedin-in"></i>
+          </a>
+          <a href="https://github.com/hemanshuthakar8182" target="_blank" class="hero-social-icon" title="GitHub">
+            <i class="fab fa-github"></i>
+          </a>
+          <a href="mailto:Himanshuthakar8181@gmail.com" class="hero-social-icon" title="Email">
+            <i class="fas fa-envelope"></i>
+          </a>
+          <a href="https://wa.me/917016283990" target="_blank" class="hero-social-icon" title="WhatsApp">
+            <i class="fab fa-whatsapp"></i>
+          </a>
+          <div class="social-divider"></div>
+          <span class="social-hint">Let's connect</span>
+        </div>
+
         <!-- Quick Stats Row -->
-        <div class="stats-row">
+        <div class="stats-row" style="margin-top: 32px;">
           <div class="stat-item">
-            <span class="stat-num">1+</span>
+            <span class="stat-num">2+</span>
             <span class="stat-label">Yrs Experience</span>
           </div>
           <div class="stat-divider"></div>
           <div class="stat-item">
-            <span class="stat-num">7+</span>
+            <span class="stat-num">8+</span>
             <span class="stat-label">Projects Built</span>
           </div>
           <div class="stat-divider"></div>
           <div class="stat-item">
-            <span class="stat-num">10+</span>
-            <span class="stat-label">Technologies</span>
+            <span class="stat-num">3</span>
+            <span class="stat-label">Companies</span>
           </div>
         </div>
       </div>
@@ -75,12 +96,12 @@
 <pre><code><span class="c-purple">const</span> <span class="c-blue">developer</span> <span class="c-white">=</span> <span class="c-yellow">{</span>
   <span class="c-green">name</span><span class="c-white">:</span> <span class="c-orange">'Hemanshu Thakar'</span><span class="c-white">,</span>
   <span class="c-green">role</span><span class="c-white">:</span> <span class="c-orange">'Full-Stack Developer'</span><span class="c-white">,</span>
-  <span class="c-green">location</span><span class="c-white">:</span> <span class="c-orange">'Ahmedabad, India'</span><span class="c-white">,</span>
+  <span class="c-green">company</span><span class="c-white">:</span> <span class="c-orange">'Future Stack Solution'</span><span class="c-white">,</span>
   <span class="c-green">stack</span><span class="c-white">:</span> <span class="c-white">[</span>
     <span class="c-orange">'React'</span><span class="c-white">,</span> <span class="c-orange">'Angular'</span><span class="c-white">,</span>
-    <span class="c-orange">'.NET API'</span><span class="c-white">,</span> <span class="c-orange">'MySQL'</span>
+    <span class="c-orange">'ASP.NET'</span><span class="c-white">,</span> <span class="c-orange">'SQL'</span>
   <span class="c-white">],</span>
-  <span class="c-green">status</span><span class="c-white">:</span> <span class="c-orange">'Open for work'</span>
+  <span class="c-green">status</span><span class="c-white">:</span> <span class="c-orange">'Open to opportunities'</span>
 <span class="c-yellow">}</span>
 </code></pre>
               <div class="cursor-blink"></div>
@@ -112,28 +133,65 @@
 </template>
 
 <script setup>
-import { ref, onMounted, inject, watch } from 'vue'
+import { ref, onMounted, onUnmounted, inject, watch } from 'vue'
 import { profileData } from '../data/projects.js'
 
 const resumeUrl = '/Hemanshu_Thakar_Resume.pdf'
 const displayedName = ref('')
+const displayedRole = ref(profileData.role)
 const isAppLoading = inject('isAppLoading', ref(false))
+const openResumeModal = inject('openResumeModal', () => window.open(resumeUrl, '_blank'))
+
+// Multiple roles to cycle through
+const roles = [
+  'Full-Stack Developer',
+  'React.js Developer',
+  'ASP.NET Developer',
+  'Angular Developer',
+  'PHP Developer',
+]
+let roleIndex = 0
+let isDeleting = false
+let roleTimeout = null
+let nameTimeout = null
+
+const typeRole = () => {
+  const current = roles[roleIndex]
+  if (!isDeleting) {
+    displayedRole.value = current.substring(0, displayedRole.value.length + 1)
+    if (displayedRole.value === current) {
+      roleTimeout = setTimeout(() => {
+        isDeleting = true
+        typeRole()
+      }, 1800)
+      return
+    }
+  } else {
+    displayedRole.value = current.substring(0, displayedRole.value.length - 1)
+    if (displayedRole.value === '') {
+      isDeleting = false
+      roleIndex = (roleIndex + 1) % roles.length
+    }
+  }
+  roleTimeout = setTimeout(typeRole, isDeleting ? 50 : 85)
+}
 
 const startTyping = () => {
   const fullText = profileData.name
   let currentIndex = 0
-  const typeSpeed = 100 // ms per char
-  
   const typeChar = () => {
     if (currentIndex < fullText.length) {
       displayedName.value += fullText.charAt(currentIndex)
       currentIndex++
-      setTimeout(typeChar, typeSpeed)
+      nameTimeout = setTimeout(typeChar, 90)
+    } else {
+      roleTimeout = setTimeout(() => {
+        isDeleting = true
+        typeRole()
+      }, 1000)
     }
   }
-  
-  // Start shortly after the preloader finishes fading out
-  setTimeout(typeChar, 400) 
+  nameTimeout = setTimeout(typeChar, 350)
 }
 
 onMounted(() => {
@@ -147,6 +205,11 @@ onMounted(() => {
       }
     })
   }
+})
+
+onUnmounted(() => {
+  if (roleTimeout) clearTimeout(roleTimeout)
+  if (nameTimeout) clearTimeout(nameTimeout)
 })
 
 const scrollTo = (id) => {
@@ -291,6 +354,14 @@ const scrollTo = (id) => {
   letter-spacing: 0.3px;
 }
 .role-chip i { color: var(--accent); }
+.role-text { min-height: 1.2em; }
+.role-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  background: var(--accent);
+  animation: blink 0.9s step-end infinite;
+}
 
 /* Description */
 .hero-desc {
@@ -312,6 +383,59 @@ const scrollTo = (id) => {
 .hero-actions .btn {
   flex: 1;
   min-width: fit-content;
+}
+.hero-actions .btn-icon-only {
+  flex: 0 0 auto;
+  padding: 12px 16px;
+}
+.download-mobile-label {
+  display: none;
+}
+
+/* Hero Social Row */
+.hero-social {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 32px;
+  flex-wrap: wrap;
+}
+
+.hero-social-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 15px;
+  transition: all 0.3s ease;
+}
+
+.hero-social-icon:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(59, 130, 246, 0.35);
+}
+
+.social-divider {
+  width: 1px;
+  height: 24px;
+  background: rgba(255, 255, 255, 0.1);
+  margin: 0 4px;
+}
+
+.social-hint {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 500;
+  letter-spacing: 0.5px;
 }
 
 /* Stats Row */
@@ -525,12 +649,14 @@ code {
   .visual-float { width: 100%; max-width: 420px; margin: 0 auto; }
   .float-badge { display: none; }
   .scroll-indicator { display: none; }
+  .hero-social { justify-content: center; }
 }
 @media (max-width: 600px) {
   .hero-title { font-size: 42px; letter-spacing: -1px; }
   .hero-section { padding: 100px 6% 60px; }
   .hero-actions { flex-direction: column; width: 100%; }
   .hero-actions .btn { width: 100%; justify-content: center; }
+  .download-mobile-label { display: inline; }
 }
 @media (max-width: 480px) {
   .hero-title { font-size: 34px; }
